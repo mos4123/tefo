@@ -1,122 +1,160 @@
-import React, { useState, useEffect } from 'react';
-import { Copy, CheckCircle2, Sparkles, Loader2, Bot, Moon, Image as ImageIcon, Video, Play, RefreshCcw, Settings, Download, CalendarDays, LayoutTemplate } from 'lucide-react';
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>منصة بشمهندس مصطفى للإنتاج الإسلامي الذكي</title>
 
-const customStyles = `
-  @keyframes slow-zoom {
-    0% { transform: scale(1); }
-    100% { transform: scale(1.15); }
-  }
-  @keyframes fade-in-up {
-    0% { opacity: 0; transform: translateY(20px); }
-    100% { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes progress-bar {
-    0% { width: 0%; }
-    100% { width: 100%; }
-  }
-  .animate-slow-zoom {
-    animation: slow-zoom linear forwards;
-  }
-  .animate-fade-in-up {
-    animation: fade-in-up 1s ease-out forwards;
-    opacity: 0;
-    animation-delay: 0.5s;
-  }
-  .animate-progress {
-    animation: progress-bar linear forwards;
-  }
-  .custom-scrollbar::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-  .custom-scrollbar::-webkit-scrollbar-thumb {
-    background-color: #10b981;
-    border-radius: 10px;
-  }
-`;
+    <!-- Tailwind CSS from CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
 
-export default function App() {
-  const [copied, setCopied] = useState(false);
-  const [apiError, setApiError] = useState('');
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
 
-  // ================= STATE: DESIGN TEMPLATE =================
-  const [designTemplate, setDesignTemplate] = useState('calendar'); // 'standard' | 'calendar'
+    <!-- Custom CSS animations and scrollbar -->
+    <style>
+        @keyframes slow-zoom {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.15); }
+        }
+        @keyframes fade-in-up {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes progress-bar {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+        .animate-slow-zoom {
+            animation: slow-zoom linear forwards;
+        }
+        .animate-fade-in-up {
+            animation: fade-in-up 1s ease-out forwards;
+            opacity: 0;
+            animation-delay: 0.5s;
+        }
+        .animate-progress {
+            animation: progress-bar linear forwards;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #10b981;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div id="root"></div>
 
-  // ================= STATE: ISLAMIC CONTENT =================
-  const [islamicAiInput, setIslamicAiInput] = useState('');
-  const [islamicSource, setIslamicSource] = useState('الأدعية والأذكار اليومية المأثورة'); 
-  const [islamicOccasion, setIslamicOccasion] = useState('يومي (Daily Regular Post)');
-  const [islamicSize, setIslamicSize] = useState('9:16');
-  
-  // Standard Mode BG
-  const [islamicBgStyle, setIslamicBgStyle] = useState('سماء ليلية صافية مرصعة بالنجوم مع هلال متوهج (Clear Starry Night Sky with Glowing Crescent)'); 
-  
-  // Calendar Mode BG / Location
-  const [calendarLocation, setCalendarLocation] = useState('warm natural sunrise lighting entering through intricate Islamic mashrabiya window patterns, realistic wood textures');
+    <!-- React, ReactDOM, Babel standalone -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
-  const [islamicType, setIslamicType] = useState('عن أبي هريرة رضي الله عنه');
-  const [islamicText, setIslamicText] = useState('كلمتان خفيفتان على اللسان، ثقيلتان في الميزان، حبيبتان إلى الرحمن: سبحان الله وبحمده، سبحان الله العظيم.');
-  
-  // Calendar Specific Data
-  const [calDayAr, setCalDayAr] = useState('');
-  const [calGregAr, setCalGregAr] = useState('');
-  const [calGregEn, setCalGregEn] = useState('');
-  const [calHijriAr, setCalHijriAr] = useState('');
-  const [calHijriEn, setCalHijriEn] = useState('');
-  const [calHijriYear, setCalHijriYear] = useState('');
-  const [calCountdown, setCalCountdown] = useState('يتبقى على يوم عرفة 13 يوماً');
+    <!-- Lucide icons library (vanilla JS) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 
-  const [islamicGeneratedPrompt, setIslamicGeneratedPrompt] = useState('');
-  
-  // ================= STATE: MEDIA GENERATION =================
-  const [mediaMode, setMediaMode] = useState('image'); // 'image' | 'video'
-  const [videoDuration, setVideoDuration] = useState(5); // 5 or 8 seconds
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [animationKey, setAnimationKey] = useState(0);
+    <!-- Main application script -->
+    <script type="text/babel">
+        const { useState, useEffect } = React;
 
-  const [generatedImage, setGeneratedImage] = useState('');
-  const [isGeneratingText, setIsGeneratingText] = useState(false);
-  const [isGeneratingMedia, setIsGeneratingMedia] = useState(false);
+        function App() {
+            const [copied, setCopied] = useState(false);
+            const [apiError, setApiError] = useState('');
 
-  const [activeTab, setActiveTab] = useState('preview'); // 'prompt' | 'preview'
+            // ================= STATE: DESIGN TEMPLATE =================
+            const [designTemplate, setDesignTemplate] = useState('calendar'); // 'standard' | 'calendar'
 
-  // Initialize Dates on Mount
-  useEffect(() => {
-    const today = new Date();
-    
-    // Arabic Gregorian
-    const arG = today.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
-    // English Gregorian
-    const enG = today.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-    // Arabic Day
-    const dayAr = today.toLocaleDateString('ar-EG', { weekday: 'long' });
-    
-    // Arabic Hijri
-    let arH = '';
-    let hijriY = '';
-    try {
-        arH = today.toLocaleDateString('ar-SA-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' });
-        hijriY = today.toLocaleDateString('ar-SA-u-ca-islamic', { year: 'numeric' }).replace(/هـ/g, '').trim();
-    } catch(e) { arH = "26 ذو القعدة 1447هـ"; hijriY = "1447"; }
-    
-    // English Hijri
-    let enH = '';
-    try {
-        enH = today.toLocaleDateString('en-US-u-ca-islamic', { month: 'long', day: 'numeric', year: 'numeric' });
-    } catch(e) { enH = "Dhu al-Qi'dah 26, 1447"; }
+            // ================= STATE: ISLAMIC CONTENT =================
+            const [islamicAiInput, setIslamicAiInput] = useState('');
+            const [islamicSource, setIslamicSource] = useState('الأدعية والأذكار اليومية المأثورة');
+            const [islamicOccasion, setIslamicOccasion] = useState('يومي (Daily Regular Post)');
+            const [islamicSize, setIslamicSize] = useState('9:16');
 
-    setCalDayAr(dayAr);
-    setCalGregAr(arG);
-    setCalGregEn(enG);
-    setCalHijriAr(arH);
-    setCalHijriEn(enH);
-    setCalHijriYear(hijriY);
-  }, []);
+            // Standard Mode BG
+            const [islamicBgStyle, setIslamicBgStyle] = useState('سماء ليلية صافية مرصعة بالنجوم مع هلال متوهج (Clear Starry Night Sky with Glowing Crescent)');
 
-  // Sync Master Prompt when Calendar dependencies change
-  useEffect(() => {
-    if (designTemplate === 'calendar') {
-      const masterPrompt = `Ultra realistic Islamic calendar desk scene, luxurious cinematic Arabic composition, highly detailed 3D typography in elegant golden Arabic calligraphy, ${calendarLocation}, premium marble and brass materials, deep shadows and soft global illumination, hyper detailed Arabic calendar block showing Hijri and Gregorian date, engraved Islamic ornaments, realistic old books with leather texture, antique astrolabe made of brass beside the calendar, handcrafted metallic leaf on top of a vintage book, depth of field, ultra sharp focus on center composition, photorealistic rendering, cinematic color grading, extremely realistic reflections and material textures, physically accurate lighting, subtle volumetric dust particles, premium luxury Islamic aesthetic, clean balanced layout, Arabic typography perfectly readable, realistic embossed gold lettering, high-end product photography style, octane render, unreal engine 5 quality, 8k, HDR, ultra detailed, realistic shadows, elegant brown and beige palette, authentic Islamic atmosphere, vertical composition 9:16.
+            // Calendar Mode BG / Location
+            const [calendarLocation, setCalendarLocation] = useState('warm natural sunrise lighting entering through intricate Islamic mashrabiya window patterns, realistic wood textures');
+
+            const [islamicType, setIslamicType] = useState('عن أبي هريرة رضي الله عنه');
+            const [islamicText, setIslamicText] = useState('كلمتان خفيفتان على اللسان، ثقيلتان في الميزان، حبيبتان إلى الرحمن: سبحان الله وبحمده، سبحان الله العظيم.');
+
+            // Calendar Specific Data
+            const [calDayAr, setCalDayAr] = useState('');
+            const [calGregAr, setCalGregAr] = useState('');
+            const [calGregEn, setCalGregEn] = useState('');
+            const [calHijriAr, setCalHijriAr] = useState('');
+            const [calHijriEn, setCalHijriEn] = useState('');
+            const [calHijriYear, setCalHijriYear] = useState('');
+            const [calCountdown, setCalCountdown] = useState('يتبقى على يوم عرفة 13 يوماً');
+
+            const [islamicGeneratedPrompt, setIslamicGeneratedPrompt] = useState('');
+
+            // ================= STATE: MEDIA GENERATION =================
+            const [mediaMode, setMediaMode] = useState('image'); // 'image' | 'video'
+            const [videoDuration, setVideoDuration] = useState(5); // 5 or 8 seconds
+            const [isPlaying, setIsPlaying] = useState(false);
+            const [animationKey, setAnimationKey] = useState(0);
+
+            const [generatedImage, setGeneratedImage] = useState('');
+            const [isGeneratingText, setIsGeneratingText] = useState(false);
+            const [isGeneratingMedia, setIsGeneratingMedia] = useState(false);
+
+            const [activeTab, setActiveTab] = useState('preview'); // 'prompt' | 'preview'
+
+            // Call lucide.createIcons() whenever the DOM updates (after each render)
+            useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            });
+
+            // Initialize Dates on Mount
+            useEffect(() => {
+                const today = new Date();
+
+                // Arabic Gregorian
+                const arG = today.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+                // English Gregorian
+                const enG = today.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+                // Arabic Day
+                const dayAr = today.toLocaleDateString('ar-EG', { weekday: 'long' });
+
+                // Arabic Hijri
+                let arH = '';
+                let hijriY = '';
+                try {
+                    arH = today.toLocaleDateString('ar-SA-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' });
+                    hijriY = today.toLocaleDateString('ar-SA-u-ca-islamic', { year: 'numeric' }).replace(/هـ/g, '').trim();
+                } catch (e) {
+                    arH = "26 ذو القعدة 1447هـ";
+                    hijriY = "1447";
+                }
+
+                // English Hijri
+                let enH = '';
+                try {
+                    enH = today.toLocaleDateString('en-US-u-ca-islamic', { month: 'long', day: 'numeric', year: 'numeric' });
+                } catch (e) {
+                    enH = "Dhu al-Qi'dah 26, 1447";
+                }
+
+                setCalDayAr(dayAr);
+                setCalGregAr(arG);
+                setCalGregEn(enG);
+                setCalHijriAr(arH);
+                setCalHijriEn(enH);
+                setCalHijriYear(hijriY);
+            }, []);
+
+            // Sync Master Prompt when Calendar dependencies change
+            useEffect(() => {
+                if (designTemplate === 'calendar') {
+                    const masterPrompt = `Ultra realistic Islamic calendar desk scene, luxurious cinematic Arabic composition, highly detailed 3D typography in elegant golden Arabic calligraphy, ${calendarLocation}, premium marble and brass materials, deep shadows and soft global illumination, hyper detailed Arabic calendar block showing Hijri and Gregorian date, engraved Islamic ornaments, realistic old books with leather texture, antique astrolabe made of brass beside the calendar, handcrafted metallic leaf on top of a vintage book, depth of field, ultra sharp focus on center composition, photorealistic rendering, cinematic color grading, extremely realistic reflections and material textures, physically accurate lighting, subtle volumetric dust particles, premium luxury Islamic aesthetic, clean balanced layout, Arabic typography perfectly readable, realistic embossed gold lettering, high-end product photography style, octane render, unreal engine 5 quality, 8k, HDR, ultra detailed, realistic shadows, elegant brown and beige palette, authentic Islamic atmosphere, vertical composition 9:16.
 
 TEXT ELEMENTS (Must be rendered perfectly):
 Top text: "تقويم أقوال العلماء والحكماء لعام ${calHijriYear}هـ"
@@ -126,575 +164,578 @@ Quote: "${islamicText}"
 Bottom text: "من أقوال العلماء.. للاشتراك"
 
 Negative Prompt: cartoon, anime, fake lighting, blurry text, distorted Arabic letters, low quality, overexposed, oversaturated, unrealistic materials, plastic texture, duplicated objects, deformed ornaments, messy composition, low detail, CGI look, bad typography, broken Arabic calligraphy, floating objects, flat lighting, unrealistic shadows, noisy image, cheap render, incorrect Arabic writing, extra objects, warped geometry, bad perspective.`;
-      
-      setIslamicGeneratedPrompt(masterPrompt);
-    }
-  }, [designTemplate, calendarLocation, calDayAr, calGregAr, calGregEn, calHijriAr, calHijriEn, calHijriYear, calCountdown, islamicText]);
+
+                    setIslamicGeneratedPrompt(masterPrompt);
+                }
+            }, [designTemplate, calendarLocation, calDayAr, calGregAr, calGregEn, calHijriAr, calHijriEn, calHijriYear, calCountdown, islamicText]);
 
 
-  // Helper to call Gemini API for Text (Extraction)
-  const callGeminiTextAPI = async (promptText, systemInstruction, schema) => {
-    const apiKey = ""; // API key is injected by the platform
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-    
-    const payload = {
-      contents: [{ parts: [{ text: promptText }] }],
-      systemInstruction: { parts: [{ text: systemInstruction }] },
-      generationConfig: { 
-          responseMimeType: "application/json", 
-          responseSchema: schema 
-      }
-    };
+            // Helper to call Gemini API for Text (Extraction)
+            const callGeminiTextAPI = async (promptText, systemInstruction, schema) => {
+                const apiKey = ""; // API key is injected by the platform
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
+                const payload = {
+                    contents: [{ parts: [{ text: promptText }] }],
+                    systemInstruction: { parts: [{ text: systemInstruction }] },
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: schema
+                    }
+                };
 
-    if (!response.ok) throw new Error('API Request Failed');
-    const data = await response.json();
-    const resultText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-    
-    try {
-        const cleanedText = resultText.replace(/```json/gi, '').replace(/```/g, '').trim();
-        return JSON.parse(cleanedText);
-    } catch (e) {
-        throw new Error("Failed to parse JSON");
-    }
-  };
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
 
-  // Helper to call Nanobanana (Gemini 3.1 Flash Image) API for Image Generation
-  const callNanobananaAPI = async (prompt, aspect) => {
-    const apiKey = ""; // API key is injected by the platform
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image-preview:generateContent?key=${apiKey}`;
-    
-    // Map custom aspect ratios to what the API expects
-    let apiAspect = "1:1";
-    if (aspect === "9:16") apiAspect = "9:16";
-    if (aspect === "4:5") apiAspect = "3:4"; // Closest equivalent
-    if (aspect === "16:9") apiAspect = "16:9";
+                if (!response.ok) throw new Error('API Request Failed');
+                const data = await response.json();
+                const resultText = data.candidates?.[0]?.content?.parts?.[0]?.text;
 
-    const payload = {
-        contents: [{
-            role: 'user',
-            parts: [{ text: prompt }]
-        }],
-        generationConfig: {
-            responseModalities: ['IMAGE'],
-            imageConfig: { aspectRatio: apiAspect }
-        },
-    };
+                try {
+                    const cleanedText = resultText.replace(/```json/gi, '').replace(/```/g, '').trim();
+                    return JSON.parse(cleanedText);
+                } catch (e) {
+                    throw new Error("Failed to parse JSON");
+                }
+            };
 
-    const delays = [1000, 2000, 4000, 8000];
-    for (let i = 0; i < delays.length; i++) {
-      try {
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        if (!response.ok) throw new Error('API Request Failed');
-        const result = await response.json();
-        const part = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
-        if (part) {
-          return `data:${part.inlineData.mimeType};base64,${part.inlineData.data}`;
-        }
-        throw new Error('No image data found');
-      } catch (err) {
-        if (i === delays.length - 1) throw err;
-        await new Promise(r => setTimeout(r, delays[i]));
-      }
-    }
-  };
+            // Helper to call Nanobanana (Gemini 3.1 Flash Image) API for Image Generation
+            const callNanobananaAPI = async (prompt, aspect) => {
+                const apiKey = ""; // API key is injected by the platform
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image-preview:generateContent?key=${apiKey}`;
 
-  const handleGenerateText = async (isAuto = false) => {
-    setIsGeneratingText(true); 
-    setApiError('');
-    try {
-      const todayName = new Date().toLocaleDateString('ar-SA', { weekday: 'long' });
-      const fullDateAr = new Date().toLocaleDateString('ar-SA');
-      let currentOccasion = islamicOccasion;
-      let themeInput = islamicAiInput;
+                // Map custom aspect ratios to what the API expects
+                let apiAspect = "1:1";
+                if (aspect === "9:16") apiAspect = "9:16";
+                if (aspect === "4:5") apiAspect = "3:4"; // Closest equivalent
+                if (aspect === "16:9") apiAspect = "16:9";
 
-      if (isAuto) {
-        themeInput = `محتوى تلقائي ليوم ${todayName}`;
-        if (todayName === 'الجمعة') {
-            currentOccasion = 'يوم الجمعة (خط حر ومميز - Friday Special)';
-        }
-      }
+                const payload = {
+                    contents: [{
+                        role: 'user',
+                        parts: [{ text: prompt }]
+                    }],
+                    generationConfig: {
+                        responseModalities: ['IMAGE'],
+                        imageConfig: { aspectRatio: apiAspect }
+                    },
+                };
 
-      const promptText = designTemplate === 'calendar' ? `
-        Task: Create an authentic Islamic quote for a realistic calendar desk scene.
-        Today's Date: ${fullDateAr} (${todayName})
-        Theme/Topic: ${themeInput || 'حكمة، موعظة، حديث، أو مقولة للعلماء مؤثرة جداً'}
-        Source Type: ${islamicSource}
-        
-        Instructions:
-        1. CRITICAL: Retrieve a 100% authentic, verified Arabic text (Quote from scholars, Hadith, or Hikmah).
-        2. Keep the quote short (under 20 words) so it fits perfectly on a generated calendar page.
-        3. Format 'title' as the narrator or scholar name (e.g., "قال الحسن البصري", "عن عمر بن الخطاب").
-        4. Format 'text' as the actual core content.
-        5. 'countdown': Based on today's date (${fullDateAr}), calculate or estimate the days left to the nearest upcoming major Islamic event (e.g., Ramadan, Eid, Arafat, Ashura). Format it like "يتبقى على [المناسبة] [عدد] يوماً". If unknown, write a generic short reminder like "الوتر جنة القلوب".
-      ` : `
-        Task: Create an authentic Islamic social media post.
-        Theme/Topic: ${themeInput || 'دعاء أو حديث عشوائي مؤثر'}
-        Source Type: ${islamicSource}
-        Background Style: ${islamicBgStyle}
-        
-        Instructions:
-        1. CRITICAL: Retrieve a 100% authentic, verified Arabic text (Hadith, Duaa, or Quote).
-        2. Keep it short and impactful.
-        3. Format 'title' as the narrator (e.g., "قال رسول الله ﷺ").
-        4. Format 'text' as the core content.
-        5. Write a highly detailed English image generation prompt for the background based ONLY on "${islamicBgStyle}". Request pure empty negative space in the center. NO TEXT OR LETTERS IN IMAGE.
-      `;
+                const delays = [1000, 2000, 4000, 8000];
+                for (let i = 0; i < delays.length; i++) {
+                    try {
+                        const response = await fetch(url, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (!response.ok) throw new Error('API Request Failed');
+                        const result = await response.json();
+                        const part = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+                        if (part) {
+                            return `data:${part.inlineData.mimeType};base64,${part.inlineData.data}`;
+                        }
+                        throw new Error('No image data found');
+                    } catch (err) {
+                        if (i === delays.length - 1) throw err;
+                        await new Promise(r => setTimeout(r, delays[i]));
+                    }
+                }
+            };
 
-      const schema = designTemplate === 'calendar' ? {
-        type: "OBJECT",
-        properties: {
-          title: { type: "STRING" },
-          text: { type: "STRING" },
-          countdown: { type: "STRING" }
-        },
-        required: ["title", "text", "countdown"]
-      } : {
-        type: "OBJECT",
-        properties: {
-          title: { type: "STRING" },
-          text: { type: "STRING" },
-          prompt: { type: "STRING" }
-        },
-        required: ["title", "text", "prompt"]
-      };
+            const handleGenerateText = async (isAuto = false) => {
+                setIsGeneratingText(true);
+                setApiError('');
+                try {
+                    const todayName = new Date().toLocaleDateString('ar-SA', { weekday: 'long' });
+                    const fullDateAr = new Date().toLocaleDateString('ar-SA');
+                    let currentOccasion = islamicOccasion;
+                    let themeInput = islamicAiInput;
 
-      const parsed = await callGeminiTextAPI(promptText, "You are an Expert Islamic Content Curator. Return JSON with authentic sources.", schema); 
-      
-      if (parsed.title) setIslamicType(parsed.title);
-      if (parsed.text) setIslamicText(parsed.text);
-      
-      if (designTemplate === 'standard' && parsed.prompt) {
-        setIslamicGeneratedPrompt(parsed.prompt);
-      } else if (designTemplate === 'calendar' && parsed.countdown) {
-        setCalCountdown(parsed.countdown);
-      }
-      
-      if (isAuto) {
-          setIslamicAiInput(themeInput);
-          setIslamicOccasion(currentOccasion);
-      }
-    } catch (err) { 
-        setApiError('حدث خطأ في استخراج المحتوى. الرجاء المحاولة مرة أخرى.'); 
-    }
-    setIsGeneratingText(false);
-  };
+                    if (isAuto) {
+                        themeInput = `محتوى تلقائي ليوم ${todayName}`;
+                        if (todayName === 'الجمعة') {
+                            currentOccasion = 'يوم الجمعة (خط حر ومميز - Friday Special)';
+                        }
+                    }
 
-  const handleGenerateMedia = async () => {
-    if (!islamicGeneratedPrompt) {
-      setApiError('يرجى توليد البرومبت البصري أولاً.');
-      return;
-    }
-    setIsGeneratingMedia(true);
-    setApiError('');
-    setActiveTab('preview'); 
-    setIsPlaying(false);
-    
-    try {
-      // Call Nanobanana model (Gemini 3.1 Flash Image)
-      const base64Image = await callNanobananaAPI(islamicGeneratedPrompt, islamicSize);
-      setGeneratedImage(base64Image);
-      
-      // Auto-play if in video mode
-      if (mediaMode === 'video') {
-        setTimeout(() => handlePlayVideo(), 500);
-      }
-    } catch (err) {
-      setApiError('حدث خطأ أثناء رسم الصورة بالذكاء الاصطناعي (Nanobanana).');
-    }
-    setIsGeneratingMedia(false);
-  };
+                    const promptText = designTemplate === 'calendar' ? `
+                        Task: Create an authentic Islamic quote for a realistic calendar desk scene.
+                        Today's Date: ${fullDateAr} (${todayName})
+                        Theme/Topic: ${themeInput || 'حكمة، موعظة، حديث، أو مقولة للعلماء مؤثرة جداً'}
+                        Source Type: ${islamicSource}
+                        
+                        Instructions:
+                        1. CRITICAL: Retrieve a 100% authentic, verified Arabic text (Quote from scholars, Hadith, or Hikmah).
+                        2. Keep the quote short (under 20 words) so it fits perfectly on a generated calendar page.
+                        3. Format 'title' as the narrator or scholar name (e.g., "قال الحسن البصري", "عن عمر بن الخطاب").
+                        4. Format 'text' as the actual core content.
+                        5. 'countdown': Based on today's date (${fullDateAr}), calculate or estimate the days left to the nearest upcoming major Islamic event (e.g., Ramadan, Eid, Arafat, Ashura). Format it like "يتبقى على [المناسبة] [عدد] يوماً". If unknown, write a generic short reminder like "الوتر جنة القلوب".
+                    ` : `
+                        Task: Create an authentic Islamic social media post.
+                        Theme/Topic: ${themeInput || 'دعاء أو حديث عشوائي مؤثر'}
+                        Source Type: ${islamicSource}
+                        Background Style: ${islamicBgStyle}
+                        
+                        Instructions:
+                        1. CRITICAL: Retrieve a 100% authentic, verified Arabic text (Hadith, Duaa, or Quote).
+                        2. Keep it short and impactful.
+                        3. Format 'title' as the narrator (e.g., "قال رسول الله ﷺ").
+                        4. Format 'text' as the core content.
+                        5. Write a highly detailed English image generation prompt for the background based ONLY on "${islamicBgStyle}". Request pure empty negative space in the center. NO TEXT OR LETTERS IN IMAGE.
+                    `;
 
-  const handlePlayVideo = () => {
-    if (mediaMode !== 'video' || !generatedImage) return;
-    setIsPlaying(false);
-    setTimeout(() => {
-        setAnimationKey(prev => prev + 1);
-        setIsPlaying(true);
-    }, 50);
-  };
+                    const schema = designTemplate === 'calendar' ? {
+                        type: "OBJECT",
+                        properties: {
+                            title: { type: "STRING" },
+                            text: { type: "STRING" },
+                            countdown: { type: "STRING" }
+                        },
+                        required: ["title", "text", "countdown"]
+                    } : {
+                        type: "OBJECT",
+                        properties: {
+                            title: { type: "STRING" },
+                            text: { type: "STRING" },
+                            prompt: { type: "STRING" }
+                        },
+                        required: ["title", "text", "prompt"]
+                    };
 
-  const handleDownload = () => {
-    if (!generatedImage) return;
-    const a = document.createElement('a');
-    a.href = generatedImage;
-    a.download = `islamic-post-${Date.now()}.png`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-  };
+                    const parsed = await callGeminiTextAPI(promptText, "You are an Expert Islamic Content Curator. Return JSON with authentic sources.", schema);
 
-  const getAspectRatioStyle = () => {
-    if (islamicSize === '1:1') return { aspectRatio: '1/1' };
-    if (islamicSize === '9:16') return { aspectRatio: '9/16', maxWidth: '420px' };
-    if (islamicSize === '4:5') return { aspectRatio: '4/5', maxWidth: '450px' };
-    return { aspectRatio: '1/1' };
-  };
+                    if (parsed.title) setIslamicType(parsed.title);
+                    if (parsed.text) setIslamicText(parsed.text);
 
-  return (
-    <div className="min-h-screen bg-gray-50 text-gray-800 font-sans" dir="rtl">
-      <style>{customStyles}</style>
+                    if (designTemplate === 'standard' && parsed.prompt) {
+                        setIslamicGeneratedPrompt(parsed.prompt);
+                    } else if (designTemplate === 'calendar' && parsed.countdown) {
+                        setCalCountdown(parsed.countdown);
+                    }
 
-      {/* HEADER */}
-      <header className="bg-white shadow-sm border-b border-gray-200 py-6 mb-8 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-5 bg-[url('https://www.transparenttextures.com/patterns/arabesque.png')]"></div>
-        <div className="max-w-7xl mx-auto px-4 flex items-center justify-between relative z-10">
-          <div className="flex items-center gap-4">
-            <div className="bg-emerald-600 p-3 rounded-2xl text-white shadow-lg shadow-emerald-600/30">
-              <Moon size={32} />
-            </div>
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900 tracking-tight">منصة بشمهندس مصطفى</h1>
-              <p className="text-sm text-emerald-600 font-bold mt-1">للإنتاج الإسلامي الذكي (صور وفيديوهات)</p>
-            </div>
-          </div>
-        </div>
-      </header>
+                    if (isAuto) {
+                        setIslamicAiInput(themeInput);
+                        setIslamicOccasion(currentOccasion);
+                    }
+                } catch (err) {
+                    setApiError('حدث خطأ في استخراج المحتوى. الرجاء المحاولة مرة أخرى.');
+                }
+                setIsGeneratingText(false);
+            };
 
-      <main className="max-w-7xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-8 pb-12">
-        
-        {/* ================= LEFT SECTION: CONTROLS ================= */}
-        <section className="lg:col-span-5 space-y-6">
-          
-          {/* TEMPLATE SELECTOR */}
-          <div className="bg-white p-2 rounded-2xl shadow-sm border border-gray-200 flex gap-2">
-            <button 
-              onClick={() => { setDesignTemplate('calendar'); setMediaMode('image'); setIslamicSize('9:16'); }} 
-              className={`flex-1 flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl transition-all font-bold text-sm ${designTemplate === 'calendar' ? 'bg-amber-500 text-white shadow-md' : 'text-gray-500 hover:bg-gray-100'}`}>
-              <CalendarDays size={20} />
-              تقويم 3D واقعي (Master)
-            </button>
-            <button 
-              onClick={() => setDesignTemplate('standard')} 
-              className={`flex-1 flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl transition-all font-bold text-sm ${designTemplate === 'standard' ? 'bg-emerald-600 text-white shadow-md' : 'text-gray-500 hover:bg-gray-100'}`}>
-              <LayoutTemplate size={20} />
-              بوست إسلامي عادي
-            </button>
-          </div>
+            const handleGenerateMedia = async () => {
+                if (!islamicGeneratedPrompt) {
+                    setApiError('يرجى توليد البرومبت البصري أولاً.');
+                    return;
+                }
+                setIsGeneratingMedia(true);
+                setApiError('');
+                setActiveTab('preview');
+                setIsPlaying(false);
 
-          {/* STEP 1: TEXT GENERATION */}
-          <div className="bg-white p-6 rounded-3xl shadow-sm border border-emerald-100 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-2 h-full bg-emerald-500"></div>
-            <div className="flex items-center gap-2 border-b border-emerald-100 pb-4 mb-5">
-              <div className="bg-emerald-100 text-emerald-700 p-1.5 rounded-lg"><Bot size={20} /></div>
-              <h2 className="text-lg font-bold text-gray-800">1. استخراج المحتوى (الذكاء الاصطناعي)</h2>
-            </div>
-            
-            <div className="space-y-5">
-              <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2">اكتب الموضوع (مثال: فضل الصبر، الصدقة...)</label>
-                <textarea 
-                  value={islamicAiInput} onChange={(e) => setIslamicAiInput(e.target.value)} 
-                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all min-h-[80px] resize-y bg-gray-50 text-sm" 
-                  placeholder="اتركها فارغة للتوليد العشوائي، أو اضغط على التوليد التلقائي لليوم..." 
+                try {
+                    // Call Nanobanana model (Gemini 3.1 Flash Image)
+                    const base64Image = await callNanobananaAPI(islamicGeneratedPrompt, islamicSize);
+                    setGeneratedImage(base64Image);
+
+                    // Auto-play if in video mode
+                    if (mediaMode === 'video') {
+                        setTimeout(() => handlePlayVideo(), 500);
+                    }
+                } catch (err) {
+                    setApiError('حدث خطأ أثناء رسم الصورة بالذكاء الاصطناعي (Nanobanana).');
+                }
+                setIsGeneratingMedia(false);
+            };
+
+            const handlePlayVideo = () => {
+                if (mediaMode !== 'video' || !generatedImage) return;
+                setIsPlaying(false);
+                setTimeout(() => {
+                    setAnimationKey(prev => prev + 1);
+                    setIsPlaying(true);
+                }, 50);
+            };
+
+            const handleDownload = () => {
+                if (!generatedImage) return;
+                const a = document.createElement('a');
+                a.href = generatedImage;
+                a.download = `islamic-post-${Date.now()}.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            };
+
+            const getAspectRatioStyle = () => {
+                if (islamicSize === '1:1') return { aspectRatio: '1/1' };
+                if (islamicSize === '9:16') return { aspectRatio: '9/16', maxWidth: '420px' };
+                if (islamicSize === '4:5') return { aspectRatio: '4/5', maxWidth: '450px' };
+                return { aspectRatio: '1/1' };
+            };
+
+            // Helper to create lucide icon using <i> tag
+            const Icon = ({ name, size = 24, className = '', ...props }) => (
+                <i
+                    data-lucide={name}
+                    style={{ width: size, height: size }}
+                    className={className}
+                    {...props}
                 />
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-2">المصدر المفضل</label>
-                  <select value={islamicSource} onChange={(e) => setIslamicSource(e.target.value)} className="w-full p-3 border border-gray-200 rounded-xl bg-gray-50 outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
-                    <option>الأدعية والأذكار اليومية المأثورة</option>
-                    <option>أحاديث نبوية صحيحة (Sahih Hadith)</option>
-                    <option>آيات قرآنية وتفسير مبسط</option>
-                    <option>أثر عن صحابي أو مقولة مأثورة</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-2">المناسبة والتوقيت</label>
-                  <select value={islamicOccasion} onChange={(e) => setIslamicOccasion(e.target.value)} className="w-full p-3 border border-gray-200 rounded-xl bg-gray-50 outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
-                    <option>يومي (Daily Regular Post)</option>
-                    <option>يوم الجمعة (Friday Special)</option>
-                    <option>رمضانيات (Ramadan Vibes)</option>
-                  </select>
-                </div>
-              </div>
+            );
 
-              {designTemplate === 'calendar' && (
-                <div className="bg-amber-50 p-3 rounded-xl border border-amber-100">
-                  <p className="text-xs text-amber-800 font-bold flex items-center gap-2">
-                    <Sparkles size={14}/> في وضع التقويم، سيقوم الذكاء الاصطناعي أيضاً بحساب العد التنازلي بناءً على تاريخ اليوم.
-                  </p>
-                </div>
-              )}
-
-              <div className="flex gap-3 pt-2">
-                <button onClick={() => handleGenerateText(false)} disabled={isGeneratingText} className="flex-1 flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 disabled:opacity-50 text-white font-bold py-3.5 px-4 rounded-xl transition-all shadow-md text-sm">
-                  {isGeneratingText ? <Loader2 className="animate-spin" size={18} /> : <Sparkles size={18} />} اقتراح محتوى
-                </button>
-                <button onClick={() => handleGenerateText(true)} disabled={isGeneratingText} className="flex-1 flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold py-3.5 px-4 rounded-xl transition-all shadow-md shadow-emerald-600/20 text-sm">
-                  <RefreshCcw size={18} /> تلقائي لليوم ({new Date().toLocaleDateString('ar-SA', { weekday: 'long' })})
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* STEP 2: VISUAL SETTINGS & RENDER */}
-          <div className="bg-white p-6 rounded-3xl shadow-sm border border-emerald-100 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-2 h-full bg-amber-500"></div>
-            <div className="flex items-center gap-2 border-b border-emerald-100 pb-4 mb-5">
-              <div className="bg-amber-100 text-amber-700 p-1.5 rounded-lg"><Settings size={20} /></div>
-              <h2 className="text-lg font-bold text-gray-800">2. إعدادات الإنتاج (Nanobanana)</h2>
-            </div>
-            
-            <div className="space-y-5">
-              <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2">المقاس (Aspect Ratio)</label>
-                <div className="flex bg-gray-100 p-1.5 rounded-xl">
-                  <button onClick={() => setIslamicSize('9:16')} className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all ${islamicSize === '9:16' ? 'bg-white shadow-sm text-amber-600' : 'text-gray-500 hover:text-gray-800'}`}>طولي 9:16 (ريلز)</button>
-                  {designTemplate === 'standard' && (
-                    <>
-                      <button onClick={() => setIslamicSize('4:5')} className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all ${islamicSize === '4:5' ? 'bg-white shadow-sm text-amber-600' : 'text-gray-500 hover:text-gray-800'}`}>عمودي 4:5</button>
-                      <button onClick={() => setIslamicSize('1:1')} className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all ${islamicSize === '1:1' ? 'bg-white shadow-sm text-amber-600' : 'text-gray-500 hover:text-gray-800'}`}>مربع 1:1</button>
-                    </>
-                  )}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2">نوع المخرج النهائي</label>
-                <div className="grid grid-cols-2 gap-3">
-                  <label className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${mediaMode === 'image' ? 'border-amber-500 bg-amber-50 text-amber-900' : 'border-gray-200 bg-gray-50 text-gray-600'}`}>
-                    <input type="radio" name="media" checked={mediaMode === 'image'} onChange={() => setMediaMode('image')} className="hidden" />
-                    <ImageIcon size={20} className={mediaMode === 'image' ? 'text-amber-500' : 'text-gray-400'}/>
-                    <span className="font-bold text-sm">صورة ثابتة</span>
-                  </label>
-                  <label className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${mediaMode === 'video' ? 'border-amber-500 bg-amber-50 text-amber-900' : (designTemplate === 'calendar' ? 'opacity-50 cursor-not-allowed bg-gray-100' : 'border-gray-200 bg-gray-50 text-gray-600')}`}>
-                    <input type="radio" name="media" disabled={designTemplate === 'calendar'} checked={mediaMode === 'video'} onChange={() => {setMediaMode('video'); setIsPlaying(false);}} className="hidden" />
-                    <Video size={20} className={mediaMode === 'video' ? 'text-amber-500' : 'text-gray-400'}/>
-                    <span className="font-bold text-sm">فيديو إسلامي</span>
-                  </label>
-                </div>
-                {designTemplate === 'calendar' && <p className="text-xs text-gray-500 mt-2">وضع الفيديو غير متاح حالياً مع تصميم التقويم الواقعي لأنه يتطلب رندرة صورة ثابتة عالية الدقة.</p>}
-              </div>
-
-              {mediaMode === 'video' && designTemplate === 'standard' && (
-                <div className="bg-amber-50/50 p-4 rounded-xl border border-amber-100 animate-fade-in-up" style={{animationDelay: '0s'}}>
-                  <label className="block text-sm font-bold text-amber-900 mb-3">مدة الفيديو (الرسوم المتحركة)</label>
-                  <div className="flex gap-3">
-                    <button onClick={() => setVideoDuration(5)} className={`flex-1 py-2 rounded-lg font-bold text-sm border transition-all ${videoDuration === 5 ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-amber-700 border-amber-200 hover:bg-amber-100'}`}>5 ثواني (سريع)</button>
-                    <button onClick={() => setVideoDuration(8)} className={`flex-1 py-2 rounded-lg font-bold text-sm border transition-all ${videoDuration === 8 ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-amber-700 border-amber-200 hover:bg-amber-100'}`}>8 ثواني (هادئ)</button>
-                  </div>
-                </div>
-              )}
-
-              <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2">نمط الخلفية والمكان (Location & Atmosphere)</label>
-                {designTemplate === 'calendar' ? (
-                  <select value={calendarLocation} onChange={(e) => setCalendarLocation(e.target.value)} className="w-full p-3 border border-gray-200 rounded-xl bg-gray-50 outline-none focus:ring-2 focus:ring-amber-500 text-sm">
-                    <option value="warm natural sunrise lighting entering through intricate Islamic mashrabiya window patterns, realistic wood textures">مكتب خشبي كلاسيكي مع إضاءة نافذة مشربية (صورة رئيسية)</option>
-                    <option value="luxurious white marble table, bokeh background of a grand mosque corridor with golden arches, soft daylight">طاولة رخامية فاخرة في رواق مسجد كبير (إضاءة نهارية)</option>
-                    <option value="dark mahogany wood desk, surrounded by massive bookshelves filled with ancient Islamic manuscripts, warm candle-light and dim library atmosphere">مكتبة إسلامية عتيقة خافتة الإضاءة بكتب مخطوطات</option>
-                    <option value="ornate brass table on an Andalusian balcony, overlooking a lush courtyard garden with water fountain, bright morning sunlight">شرفة أندلسية مطلة على حديقة ونافورة (نهاري مشرق)</option>
-                  </select>
-                ) : (
-                  <select value={islamicBgStyle} onChange={(e) => setIslamicBgStyle(e.target.value)} className="w-full p-3 border border-gray-200 rounded-xl bg-gray-50 outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
-                    <option value="سماء ليلية صافية مرصعة بالنجوم مع هلال متوهج (Clear Starry Night Sky with Glowing Crescent)">سماء صافية ونجوم مع هلال متوهج</option>
-                    <option value="بوابة أندلسية عتيقة مع ظلال طبيعية وإضاءة شمس ناعمة (Ancient Andalusian Gate with Soft Sunlight & Shadows)">بوابة أندلسية نهارية</option>
-                  </select>
-                )}
-              </div>
-
-              {apiError && <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm font-bold border border-red-100">{String(apiError)}</div>}
-
-              <button onClick={handleGenerateMedia} disabled={isGeneratingMedia || !islamicGeneratedPrompt.trim()} className={`w-full flex items-center justify-center gap-2 ${designTemplate === 'calendar' ? 'bg-gradient-to-r from-gray-900 to-gray-800 hover:from-black hover:to-gray-900 shadow-gray-900/30' : 'bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-amber-500/30'} disabled:opacity-50 text-white font-bold py-4 px-4 rounded-xl transition-all shadow-lg text-base mt-4`}>
-                {isGeneratingMedia ? <Loader2 className="animate-spin" size={20} /> : (mediaMode === 'video' ? <Video size={20} /> : <ImageIcon size={20} />)} 
-                {designTemplate === 'calendar' ? 'رندرة التقويم بالذكاء الاصطناعي 3D' : (mediaMode === 'video' ? 'إنشاء فيديو إسلامي الآن' : 'توليد البوست الجاهز (Nanobanana)')}
-              </button>
-            </div>
-          </div>
-
-        </section>
-
-        {/* ================= RIGHT SECTION: OUTPUT AREA ================= */}
-        <section className="lg:col-span-7 flex flex-col h-full">
-          
-          <div className="flex items-center gap-2 mb-4 bg-white shadow-sm border border-gray-200 p-1.5 rounded-xl w-full">
-            <button onClick={() => setActiveTab('preview')} className={`flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg text-sm font-bold transition-all flex-1 ${activeTab === 'preview' ? 'bg-emerald-600 text-white shadow-md' : 'text-gray-600 hover:bg-gray-100'}`}>
-              <ImageIcon size={18} /> معاينة المخرج النهائي
-            </button>
-            <button onClick={() => setActiveTab('prompt')} className={`flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg text-sm font-bold transition-all flex-1 ${activeTab === 'prompt' ? 'bg-emerald-600 text-white shadow-md' : 'text-gray-600 hover:bg-gray-100'}`}>
-              <Bot size={18} /> البيانات والبرومبت
-            </button>
-          </div>
-
-          <div className="bg-gray-900 rounded-3xl shadow-2xl overflow-hidden flex flex-col h-full sticky top-6 border border-gray-800 min-h-[700px]">
-            <div className="bg-gray-800 px-5 py-4 flex items-center justify-between border-b border-gray-700">
-              <span className="text-gray-300 font-mono text-sm font-bold flex items-center gap-2">
-                {activeTab === 'preview' ? (mediaMode === 'video' ? <Video size={16}/> : <ImageIcon size={16}/>) : <Bot size={16}/>}
-                {activeTab === 'preview' ? (mediaMode === 'video' ? 'Islamic_Video_Output.mp4' : 'Islamic_Post_Output.png') : 'Generated_Data.json'}
-              </span>
-              
-              <div className="flex gap-2">
-                {activeTab === 'preview' && generatedImage && mediaMode === 'video' && (
-                  <button onClick={handlePlayVideo} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold bg-amber-500 hover:bg-amber-400 text-gray-900 transition-all shadow-md">
-                    <Play size={16} fill="currentColor" /> {isPlaying ? 'إعادة التشغيل' : 'تشغيل الفيديو'}
-                  </button>
-                )}
-                {activeTab === 'preview' && generatedImage && mediaMode === 'image' && (
-                   <button onClick={handleDownload} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-white transition-all shadow-md">
-                     <Download size={16} /> تحميل الصورة
-                   </button>
-                )}
-              </div>
-            </div>
-            
-            <div className="p-6 flex-1 bg-[#1a1b26] flex flex-col items-center justify-center overflow-y-auto custom-scrollbar relative">
-              
-              {}
-              {activeTab === 'prompt' ? (
-                <div className="w-full h-full text-right" dir="rtl">
-                   <div className="bg-gray-800 p-5 rounded-2xl border border-gray-700 shadow-md mb-6">
-                      <h4 className="font-bold text-emerald-400 text-sm mb-3">النصوص والمحتوى:</h4>
-                      <div className="space-y-4">
-                        {designTemplate === 'calendar' ? (
-                          <>
-                            <div className="grid grid-cols-2 gap-4">
-                              <div>
-                                <label className="block text-xs font-bold text-gray-400 mb-1">اليوم</label>
-                                <input type="text" value={calDayAr} onChange={(e) => setCalDayAr(e.target.value)} className="w-full px-3 py-2 border border-gray-600 rounded-lg bg-gray-900 text-white text-sm focus:border-amber-500 outline-none" />
-                              </div>
-                              <div>
-                                <label className="block text-xs font-bold text-gray-400 mb-1">السنة الهجرية (للترويسة)</label>
-                                <input type="text" value={calHijriYear} onChange={(e) => setCalHijriYear(e.target.value)} className="w-full px-3 py-2 border border-gray-600 rounded-lg bg-gray-900 text-white text-sm focus:border-amber-500 outline-none" />
-                              </div>
-                              <div>
-                                <label className="block text-xs font-bold text-gray-400 mb-1">هجري (عربي)</label>
-                                <input type="text" value={calHijriAr} onChange={(e) => setCalHijriAr(e.target.value)} className="w-full px-3 py-2 border border-gray-600 rounded-lg bg-gray-900 text-white text-sm focus:border-amber-500 outline-none" />
-                              </div>
-                              <div>
-                                <label className="block text-xs font-bold text-gray-400 mb-1">ميلادي (عربي)</label>
-                                <input type="text" value={calGregAr} onChange={(e) => setCalGregAr(e.target.value)} className="w-full px-3 py-2 border border-gray-600 rounded-lg bg-gray-900 text-white text-sm focus:border-amber-500 outline-none" />
-                              </div>
-                              <div>
-                                <label className="block text-xs font-bold text-gray-400 mb-1">هجري (إنجليزي)</label>
-                                <input type="text" value={calHijriEn} onChange={(e) => setCalHijriEn(e.target.value)} className="w-full px-3 py-2 border border-gray-600 rounded-lg bg-gray-900 text-white text-sm text-left focus:border-amber-500 outline-none" dir="ltr" />
-                              </div>
-                              <div>
-                                <label className="block text-xs font-bold text-gray-400 mb-1">ميلادي (إنجليزي)</label>
-                                <input type="text" value={calGregEn} onChange={(e) => setCalGregEn(e.target.value)} className="w-full px-3 py-2 border border-gray-600 rounded-lg bg-gray-900 text-white text-sm text-left focus:border-amber-500 outline-none" dir="ltr" />
-                              </div>
+            return (
+                <div className="min-h-screen bg-gray-50 text-gray-800 font-sans" dir="rtl">
+                    {/* HEADER */}
+                    <header className="bg-white shadow-sm border-b border-gray-200 py-6 mb-8 relative overflow-hidden">
+                        <div className="absolute inset-0 opacity-5 bg-[url('https://www.transparenttextures.com/patterns/arabesque.png')]"></div>
+                        <div className="max-w-7xl mx-auto px-4 flex items-center justify-between relative z-10">
+                            <div className="flex items-center gap-4">
+                                <div className="bg-emerald-600 p-3 rounded-2xl text-white shadow-lg shadow-emerald-600/30">
+                                    <Icon name="moon" size={32} />
+                                </div>
+                                <div>
+                                    <h1 className="text-3xl font-bold text-gray-900 tracking-tight">منصة بشمهندس مصطفى</h1>
+                                    <p className="text-sm text-emerald-600 font-bold mt-1">للإنتاج الإسلامي الذكي (صور وفيديوهات)</p>
+                                </div>
                             </div>
-                            <div>
-                              <label className="block text-xs font-bold text-gray-400 mb-1">نص العد التنازلي الجانبي</label>
-                              <input type="text" value={calCountdown} onChange={(e) => setCalCountdown(e.target.value)} className="w-full px-3 py-2 border border-gray-600 rounded-lg bg-gray-900 text-amber-400 font-bold text-sm focus:border-amber-500 outline-none" />
-                            </div>
-                            <div>
-                              <label className="block text-xs font-bold text-gray-400 mb-1">المقولة أو الحكمة داخل التقويم</label>
-                              <textarea value={islamicText} onChange={(e) => setIslamicText(e.target.value)} className="w-full px-3 py-2 border border-gray-600 rounded-lg bg-gray-900 text-white min-h-[60px] text-sm leading-relaxed focus:border-amber-500 outline-none" />
-                            </div>
-                          </>
-                        ) : (
-                          <>
-                            <div>
-                              <label className="block text-xs font-bold text-gray-400 mb-1">الترويسة / اسم الراوي</label>
-                              <input type="text" value={islamicType} onChange={(e) => setIslamicType(e.target.value)} className="w-full px-3 py-2 border border-gray-600 rounded-lg bg-gray-900 text-white text-sm font-bold focus:border-emerald-500 outline-none" />
-                            </div>
-                            <div>
-                              <label className="block text-xs font-bold text-gray-400 mb-1">نص الحديث أو الدعاء</label>
-                              <textarea value={islamicText} onChange={(e) => setIslamicText(e.target.value)} className="w-full px-3 py-2 border border-gray-600 rounded-lg bg-gray-900 text-white min-h-[100px] text-sm leading-relaxed focus:border-emerald-500 outline-none" />
-                            </div>
-                          </>
-                        )}
-                      </div>
-                   </div>
-                   
-                   <div className="bg-gray-800 p-5 rounded-2xl border border-gray-700 shadow-md">
-                      <h4 className="font-bold text-amber-400 text-sm mb-3">البرومبت البصري لمحرك Nanobanana:</h4>
-                      <textarea value={islamicGeneratedPrompt} onChange={(e) => setIslamicGeneratedPrompt(e.target.value)} className="w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-900 text-gray-300 min-h-[150px] text-sm leading-relaxed text-left font-mono focus:border-amber-500 outline-none" dir="ltr" />
-                   </div>
-                </div>
-              ) : (
-                /* PREVIEW TAB */
-                <div className="flex flex-col items-center justify-center w-full h-full py-8">
-                  {isGeneratingMedia ? (
-                    <div className="text-emerald-400 flex flex-col items-center gap-5">
-                      <div className="relative">
-                        <div className="absolute inset-0 bg-emerald-500 rounded-full blur-xl opacity-20 animate-pulse"></div>
-                        <Loader2 className="animate-spin relative z-10" size={64} />
-                      </div>
-                      <p className="font-bold text-xl tracking-wide">{mediaMode === 'video' ? 'جاري إنتاج وإخراج الفيديو...' : 'جاري توليد الصورة باستخدام Nanobanana...'}</p>
-                    </div>
-                  ) : generatedImage ? (
-                    
-                    /* MEDIA RENDERER */
-                    <div className="relative shadow-2xl shadow-emerald-900/20 rounded-2xl overflow-hidden bg-black flex items-center justify-center border border-gray-800 mx-auto" style={{...getAspectRatioStyle(), width: '100%'}}>
-                      
-                      {mediaMode === 'image' ? (
-                        // STATIC IMAGE PREVIEW
-                        <div className="relative w-full h-full">
-                           <img src={generatedImage} alt="Islamic Generated Background" className="absolute inset-0 w-full h-full object-cover" />
-                           {designTemplate === 'standard' && (
-                             <>
-                               <div className="absolute inset-0 bg-black/50"></div>
-                               <div className="relative z-10 w-full h-full flex flex-col items-center justify-center p-8 text-center gap-6">
-                                  <h2 className="text-yellow-400 font-bold text-2xl md:text-3xl drop-shadow-2xl opacity-90" style={{fontFamily: 'Amiri, serif'}}>{islamicType}</h2>
-                                  <p className="text-white text-xl md:text-2xl leading-loose font-bold drop-shadow-xl" style={{fontFamily: 'Tajawal, sans-serif'}}>{islamicText}</p>
-                               </div>
-                             </>
-                           )}
-                           {/* For 'calendar' mode, Nanobanana generates the text physically inside the image itself, so we don't overlay HTML text. */}
                         </div>
-                      ) : (
-                        // VIDEO PREVIEW (CSS ANIMATION SIMULATING VIDEO)
-                        <div key={animationKey} className="relative w-full h-full">
-                           <img 
-                              src={generatedImage} 
-                              alt="Video Background" 
-                              className={`absolute inset-0 w-full h-full object-cover ${isPlaying ? 'animate-slow-zoom' : ''}`} 
-                              style={{ animationDuration: `${videoDuration + 1}s` }}
-                           />
-                           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/80"></div>
-                           
-                           {isPlaying ? (
-                             <div className="relative z-10 w-full h-full flex flex-col items-center justify-center p-8 text-center gap-6 animate-fade-in-up">
-                                <h2 className="text-yellow-400 font-bold text-2xl md:text-3xl drop-shadow-2xl opacity-90" style={{fontFamily: 'Amiri, serif'}}>{islamicType}</h2>
-                                <p className="text-white text-xl md:text-2xl leading-loose font-bold drop-shadow-xl" style={{fontFamily: 'Tajawal, sans-serif'}}>{islamicText}</p>
-                             </div>
-                           ) : (
-                             <div className="relative z-10 w-full h-full flex items-center justify-center bg-black/50 backdrop-blur-sm">
-                               <button onClick={handlePlayVideo} className="bg-amber-500/90 hover:bg-amber-400 text-gray-900 p-6 rounded-full shadow-2xl transition-transform hover:scale-110">
-                                 <Play size={40} fill="currentColor" />
-                               </button>
-                             </div>
-                           )}
+                    </header>
 
-                           {/* Video Progress Bar */}
-                           {isPlaying && (
-                             <div className="absolute bottom-0 left-0 h-1.5 bg-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.8)] animate-progress" style={{ animationDuration: `${videoDuration}s` }}></div>
-                           )}
-                        </div>
-                      )}
+                    <main className="max-w-7xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-8 pb-12">
+                        {/* ================= LEFT SECTION: CONTROLS ================= */}
+                        <section className="lg:col-span-5 space-y-6">
+                            {/* TEMPLATE SELECTOR */}
+                            <div className="bg-white p-2 rounded-2xl shadow-sm border border-gray-200 flex gap-2">
+                                <button
+                                    onClick={() => { setDesignTemplate('calendar'); setMediaMode('image'); setIslamicSize('9:16'); }}
+                                    className={`flex-1 flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl transition-all font-bold text-sm ${designTemplate === 'calendar' ? 'bg-amber-500 text-white shadow-md' : 'text-gray-500 hover:bg-gray-100'}`}>
+                                    <Icon name="calendar-days" size={20} />
+                                    تقويم 3D واقعي (Master)
+                                </button>
+                                <button
+                                    onClick={() => setDesignTemplate('standard')}
+                                    className={`flex-1 flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl transition-all font-bold text-sm ${designTemplate === 'standard' ? 'bg-emerald-600 text-white shadow-md' : 'text-gray-500 hover:bg-gray-100'}`}>
+                                    <Icon name="layout-template" size={20} />
+                                    بوست إسلامي عادي
+                                </button>
+                            </div>
 
-                    </div>
+                            {/* STEP 1: TEXT GENERATION */}
+                            <div className="bg-white p-6 rounded-3xl shadow-sm border border-emerald-100 relative overflow-hidden">
+                                <div className="absolute top-0 right-0 w-2 h-full bg-emerald-500"></div>
+                                <div className="flex items-center gap-2 border-b border-emerald-100 pb-4 mb-5">
+                                    <div className="bg-emerald-100 text-emerald-700 p-1.5 rounded-lg"><Icon name="bot" size={20} /></div>
+                                    <h2 className="text-lg font-bold text-gray-800">1. استخراج المحتوى (الذكاء الاصطناعي)</h2>
+                                </div>
 
-                  ) : (
-                    <div className="text-gray-500 flex flex-col items-center gap-5 text-center">
-                      <div className="p-5 bg-gray-800 rounded-full">
-                        {mediaMode === 'video' ? <Video size={48} className="opacity-50 text-amber-500" /> : <ImageIcon size={48} className="opacity-50 text-emerald-500" />}
-                      </div>
-                      <div>
-                        <p className="text-lg font-bold text-gray-300">منطقة عرض الإنتاج الفني</p>
-                        <p className="text-sm mt-2 max-w-sm mx-auto">قم باستخراج النص أولاً، ثم اضغط على زر توليد المخرج النهائي لرؤية النتيجة هنا.</p>
-                      </div>
-                    </div>
-                  )}
+                                <div className="space-y-5">
+                                    <div>
+                                        <label className="block text-sm font-bold text-gray-700 mb-2">اكتب الموضوع (مثال: فضل الصبر، الصدقة...)</label>
+                                        <textarea
+                                            value={islamicAiInput} onChange={(e) => setIslamicAiInput(e.target.value)}
+                                            className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all min-h-[80px] resize-y bg-gray-50 text-sm"
+                                            placeholder="اتركها فارغة للتوليد العشوائي، أو اضغط على التوليد التلقائي لليوم..."
+                                        />
+                                    </div>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-sm font-bold text-gray-700 mb-2">المصدر المفضل</label>
+                                            <select value={islamicSource} onChange={(e) => setIslamicSource(e.target.value)} className="w-full p-3 border border-gray-200 rounded-xl bg-gray-50 outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                                                <option>الأدعية والأذكار اليومية المأثورة</option>
+                                                <option>أحاديث نبوية صحيحة (Sahih Hadith)</option>
+                                                <option>آيات قرآنية وتفسير مبسط</option>
+                                                <option>أثر عن صحابي أو مقولة مأثورة</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-bold text-gray-700 mb-2">المناسبة والتوقيت</label>
+                                            <select value={islamicOccasion} onChange={(e) => setIslamicOccasion(e.target.value)} className="w-full p-3 border border-gray-200 rounded-xl bg-gray-50 outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                                                <option>يومي (Daily Regular Post)</option>
+                                                <option>يوم الجمعة (Friday Special)</option>
+                                                <option>رمضانيات (Ramadan Vibes)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    {designTemplate === 'calendar' && (
+                                        <div className="bg-amber-50 p-3 rounded-xl border border-amber-100">
+                                            <p className="text-xs text-amber-800 font-bold flex items-center gap-2">
+                                                <Icon name="sparkles" size={14}/> في وضع التقويم، سيقوم الذكاء الاصطناعي أيضاً بحساب العد التنازلي بناءً على تاريخ اليوم.
+                                            </p>
+                                        </div>
+                                    )}
+
+                                    <div className="flex gap-3 pt-2">
+                                        <button onClick={() => handleGenerateText(false)} disabled={isGeneratingText} className="flex-1 flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 disabled:opacity-50 text-white font-bold py-3.5 px-4 rounded-xl transition-all shadow-md text-sm">
+                                            {isGeneratingText ? <Icon name="loader-2" className="animate-spin" size={18} /> : <Icon name="sparkles" size={18} />} اقتراح محتوى
+                                        </button>
+                                        <button onClick={() => handleGenerateText(true)} disabled={isGeneratingText} className="flex-1 flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold py-3.5 px-4 rounded-xl transition-all shadow-md shadow-emerald-600/20 text-sm">
+                                            <Icon name="refresh-ccw" size={18} /> تلقائي لليوم ({new Date().toLocaleDateString('ar-SA', { weekday: 'long' })})
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* STEP 2: VISUAL SETTINGS & RENDER */}
+                            <div className="bg-white p-6 rounded-3xl shadow-sm border border-emerald-100 relative overflow-hidden">
+                                <div className="absolute top-0 right-0 w-2 h-full bg-amber-500"></div>
+                                <div className="flex items-center gap-2 border-b border-emerald-100 pb-4 mb-5">
+                                    <div className="bg-amber-100 text-amber-700 p-1.5 rounded-lg"><Icon name="settings" size={20} /></div>
+                                    <h2 className="text-lg font-bold text-gray-800">2. إعدادات الإنتاج (Nanobanana)</h2>
+                                </div>
+
+                                <div className="space-y-5">
+                                    <div>
+                                        <label className="block text-sm font-bold text-gray-700 mb-2">المقاس (Aspect Ratio)</label>
+                                        <div className="flex bg-gray-100 p-1.5 rounded-xl">
+                                            <button onClick={() => setIslamicSize('9:16')} className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all ${islamicSize === '9:16' ? 'bg-white shadow-sm text-amber-600' : 'text-gray-500 hover:text-gray-800'}`}>طولي 9:16 (ريلز)</button>
+                                            {designTemplate === 'standard' && (
+                                                <>
+                                                    <button onClick={() => setIslamicSize('4:5')} className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all ${islamicSize === '4:5' ? 'bg-white shadow-sm text-amber-600' : 'text-gray-500 hover:text-gray-800'}`}>عمودي 4:5</button>
+                                                    <button onClick={() => setIslamicSize('1:1')} className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all ${islamicSize === '1:1' ? 'bg-white shadow-sm text-amber-600' : 'text-gray-500 hover:text-gray-800'}`}>مربع 1:1</button>
+                                                </>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-sm font-bold text-gray-700 mb-2">نوع المخرج النهائي</label>
+                                        <div className="grid grid-cols-2 gap-3">
+                                            <label className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${mediaMode === 'image' ? 'border-amber-500 bg-amber-50 text-amber-900' : 'border-gray-200 bg-gray-50 text-gray-600'}`}>
+                                                <input type="radio" name="media" checked={mediaMode === 'image'} onChange={() => setMediaMode('image')} className="hidden" />
+                                                <Icon name="image" size={20} className={mediaMode === 'image' ? 'text-amber-500' : 'text-gray-400'}/>
+                                                <span className="font-bold text-sm">صورة ثابتة</span>
+                                            </label>
+                                            <label className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${mediaMode === 'video' ? 'border-amber-500 bg-amber-50 text-amber-900' : (designTemplate === 'calendar' ? 'opacity-50 cursor-not-allowed bg-gray-100' : 'border-gray-200 bg-gray-50 text-gray-600')}`}>
+                                                <input type="radio" name="media" disabled={designTemplate === 'calendar'} checked={mediaMode === 'video'} onChange={() => {setMediaMode('video'); setIsPlaying(false);}} className="hidden" />
+                                                <Icon name="video" size={20} className={mediaMode === 'video' ? 'text-amber-500' : 'text-gray-400'}/>
+                                                <span className="font-bold text-sm">فيديو إسلامي</span>
+                                            </label>
+                                        </div>
+                                        {designTemplate === 'calendar' && <p className="text-xs text-gray-500 mt-2">وضع الفيديو غير متاح حالياً مع تصميم التقويم الواقعي لأنه يتطلب رندرة صورة ثابتة عالية الدقة.</p>}
+                                    </div>
+
+                                    {mediaMode === 'video' && designTemplate === 'standard' && (
+                                        <div className="bg-amber-50/50 p-4 rounded-xl border border-amber-100 animate-fade-in-up" style={{animationDelay: '0s'}}>
+                                            <label className="block text-sm font-bold text-amber-900 mb-3">مدة الفيديو (الرسوم المتحركة)</label>
+                                            <div className="flex gap-3">
+                                                <button onClick={() => setVideoDuration(5)} className={`flex-1 py-2 rounded-lg font-bold text-sm border transition-all ${videoDuration === 5 ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-amber-700 border-amber-200 hover:bg-amber-100'}`}>5 ثواني (سريع)</button>
+                                                <button onClick={() => setVideoDuration(8)} className={`flex-1 py-2 rounded-lg font-bold text-sm border transition-all ${videoDuration === 8 ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-amber-700 border-amber-200 hover:bg-amber-100'}`}>8 ثواني (هادئ)</button>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    <div>
+                                        <label className="block text-sm font-bold text-gray-700 mb-2">نمط الخلفية والمكان (Location & Atmosphere)</label>
+                                        {designTemplate === 'calendar' ? (
+                                            <select value={calendarLocation} onChange={(e) => setCalendarLocation(e.target.value)} className="w-full p-3 border border-gray-200 rounded-xl bg-gray-50 outline-none focus:ring-2 focus:ring-amber-500 text-sm">
+                                                <option value="warm natural sunrise lighting entering through intricate Islamic mashrabiya window patterns, realistic wood textures">مكتب خشبي كلاسيكي مع إضاءة نافذة مشربية (صورة رئيسية)</option>
+                                                <option value="luxurious white marble table, bokeh background of a grand mosque corridor with golden arches, soft daylight">طاولة رخامية فاخرة في رواق مسجد كبير (إضاءة نهارية)</option>
+                                                <option value="dark mahogany wood desk, surrounded by massive bookshelves filled with ancient Islamic manuscripts, warm candle-light and dim library atmosphere">مكتبة إسلامية عتيقة خافتة الإضاءة بكتب مخطوطات</option>
+                                                <option value="ornate brass table on an Andalusian balcony, overlooking a lush courtyard garden with water fountain, bright morning sunlight">شرفة أندلسية مطلة على حديقة ونافورة (نهاري مشرق)</option>
+                                            </select>
+                                        ) : (
+                                            <select value={islamicBgStyle} onChange={(e) => setIslamicBgStyle(e.target.value)} className="w-full p-3 border border-gray-200 rounded-xl bg-gray-50 outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                                                <option value="سماء ليلية صافية مرصعة بالنجوم مع هلال متوهج (Clear Starry Night Sky with Glowing Crescent)">سماء صافية ونجوم مع هلال متوهج</option>
+                                                <option value="بوابة أندلسية عتيقة مع ظلال طبيعية وإضاءة شمس ناعمة (Ancient Andalusian Gate with Soft Sunlight & Shadows)">بوابة أندلسية نهارية</option>
+                                            </select>
+                                        )}
+                                    </div>
+
+                                    {apiError && <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm font-bold border border-red-100">{String(apiError)}</div>}
+
+                                    <button onClick={handleGenerateMedia} disabled={isGeneratingMedia || !islamicGeneratedPrompt.trim()} className={`w-full flex items-center justify-center gap-2 ${designTemplate === 'calendar' ? 'bg-gradient-to-r from-gray-900 to-gray-800 hover:from-black hover:to-gray-900 shadow-gray-900/30' : 'bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-amber-500/30'} disabled:opacity-50 text-white font-bold py-4 px-4 rounded-xl transition-all shadow-lg text-base mt-4`}>
+                                        {isGeneratingMedia ? <Icon name="loader-2" className="animate-spin" size={20} /> : (mediaMode === 'video' ? <Icon name="video" size={20} /> : <Icon name="image" size={20} />)}
+                                        {designTemplate === 'calendar' ? 'رندرة التقويم بالذكاء الاصطناعي 3D' : (mediaMode === 'video' ? 'إنشاء فيديو إسلامي الآن' : 'توليد البوست الجاهز (Nanobanana)')}
+                                    </button>
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* ================= RIGHT SECTION: OUTPUT AREA ================= */}
+                        <section className="lg:col-span-7 flex flex-col h-full">
+                            <div className="flex items-center gap-2 mb-4 bg-white shadow-sm border border-gray-200 p-1.5 rounded-xl w-full">
+                                <button onClick={() => setActiveTab('preview')} className={`flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg text-sm font-bold transition-all flex-1 ${activeTab === 'preview' ? 'bg-emerald-600 text-white shadow-md' : 'text-gray-600 hover:bg-gray-100'}`}>
+                                    <Icon name="image" size={18} /> معاينة المخرج النهائي
+                                </button>
+                                <button onClick={() => setActiveTab('prompt')} className={`flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg text-sm font-bold transition-all flex-1 ${activeTab === 'prompt' ? 'bg-emerald-600 text-white shadow-md' : 'text-gray-600 hover:bg-gray-100'}`}>
+                                    <Icon name="bot" size={18} /> البيانات والبرومبت
+                                </button>
+                            </div>
+
+                            <div className="bg-gray-900 rounded-3xl shadow-2xl overflow-hidden flex flex-col h-full sticky top-6 border border-gray-800 min-h-[700px]">
+                                <div className="bg-gray-800 px-5 py-4 flex items-center justify-between border-b border-gray-700">
+                                    <span className="text-gray-300 font-mono text-sm font-bold flex items-center gap-2">
+                                        {activeTab === 'preview' ? (mediaMode === 'video' ? <Icon name="video" size={16}/> : <Icon name="image" size={16}/>) : <Icon name="bot" size={16}/>}
+                                        {activeTab === 'preview' ? (mediaMode === 'video' ? 'Islamic_Video_Output.mp4' : 'Islamic_Post_Output.png') : 'Generated_Data.json'}
+                                    </span>
+
+                                    <div className="flex gap-2">
+                                        {activeTab === 'preview' && generatedImage && mediaMode === 'video' && (
+                                            <button onClick={handlePlayVideo} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold bg-amber-500 hover:bg-amber-400 text-gray-900 transition-all shadow-md">
+                                                <Icon name="play" size={16} /> {isPlaying ? 'إعادة التشغيل' : 'تشغيل الفيديو'}
+                                            </button>
+                                        )}
+                                        {activeTab === 'preview' && generatedImage && mediaMode === 'image' && (
+                                            <button onClick={handleDownload} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-white transition-all shadow-md">
+                                                <Icon name="download" size={16} /> تحميل الصورة
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+
+                                <div className="p-6 flex-1 bg-[#1a1b26] flex flex-col items-center justify-center overflow-y-auto custom-scrollbar relative">
+                                    {activeTab === 'prompt' ? (
+                                        <div className="w-full h-full text-right" dir="rtl">
+                                            <div className="bg-gray-800 p-5 rounded-2xl border border-gray-700 shadow-md mb-6">
+                                                <h4 className="font-bold text-emerald-400 text-sm mb-3">النصوص والمحتوى:</h4>
+                                                <div className="space-y-4">
+                                                    {designTemplate === 'calendar' ? (
+                                                        <>
+                                                            <div className="grid grid-cols-2 gap-4">
+                                                                <div>
+                                                                    <label className="block text-xs font-bold text-gray-400 mb-1">اليوم</label>
+                                                                    <input type="text" value={calDayAr} onChange={(e) => setCalDayAr(e.target.value)} className="w-full px-3 py-2 border border-gray-600 rounded-lg bg-gray-900 text-white text-sm focus:border-amber-500 outline-none" />
+                                                                </div>
+                                                                <div>
+                                                                    <label className="block text-xs font-bold text-gray-400 mb-1">السنة الهجرية (للترويسة)</label>
+                                                                    <input type="text" value={calHijriYear} onChange={(e) => setCalHijriYear(e.target.value)} className="w-full px-3 py-2 border border-gray-600 rounded-lg bg-gray-900 text-white text-sm focus:border-amber-500 outline-none" />
+                                                                </div>
+                                                                <div>
+                                                                    <label className="block text-xs font-bold text-gray-400 mb-1">هجري (عربي)</label>
+                                                                    <input type="text" value={calHijriAr} onChange={(e) => setCalHijriAr(e.target.value)} className="w-full px-3 py-2 border border-gray-600 rounded-lg bg-gray-900 text-white text-sm focus:border-amber-500 outline-none" />
+                                                                </div>
+                                                                <div>
+                                                                    <label className="block text-xs font-bold text-gray-400 mb-1">ميلادي (عربي)</label>
+                                                                    <input type="text" value={calGregAr} onChange={(e) => setCalGregAr(e.target.value)} className="w-full px-3 py-2 border border-gray-600 rounded-lg bg-gray-900 text-white text-sm focus:border-amber-500 outline-none" />
+                                                                </div>
+                                                                <div>
+                                                                    <label className="block text-xs font-bold text-gray-400 mb-1">هجري (إنجليزي)</label>
+                                                                    <input type="text" value={calHijriEn} onChange={(e) => setCalHijriEn(e.target.value)} className="w-full px-3 py-2 border border-gray-600 rounded-lg bg-gray-900 text-white text-sm text-left focus:border-amber-500 outline-none" dir="ltr" />
+                                                                </div>
+                                                                <div>
+                                                                    <label className="block text-xs font-bold text-gray-400 mb-1">ميلادي (إنجليزي)</label>
+                                                                    <input type="text" value={calGregEn} onChange={(e) => setCalGregEn(e.target.value)} className="w-full px-3 py-2 border border-gray-600 rounded-lg bg-gray-900 text-white text-sm text-left focus:border-amber-500 outline-none" dir="ltr" />
+                                                                </div>
+                                                            </div>
+                                                            <div>
+                                                                <label className="block text-xs font-bold text-gray-400 mb-1">نص العد التنازلي الجانبي</label>
+                                                                <input type="text" value={calCountdown} onChange={(e) => setCalCountdown(e.target.value)} className="w-full px-3 py-2 border border-gray-600 rounded-lg bg-gray-900 text-amber-400 font-bold text-sm focus:border-amber-500 outline-none" />
+                                                            </div>
+                                                            <div>
+                                                                <label className="block text-xs font-bold text-gray-400 mb-1">المقولة أو الحكمة داخل التقويم</label>
+                                                                <textarea value={islamicText} onChange={(e) => setIslamicText(e.target.value)} className="w-full px-3 py-2 border border-gray-600 rounded-lg bg-gray-900 text-white min-h-[60px] text-sm leading-relaxed focus:border-amber-500 outline-none" />
+                                                            </div>
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            <div>
+                                                                <label className="block text-xs font-bold text-gray-400 mb-1">الترويسة / اسم الراوي</label>
+                                                                <input type="text" value={islamicType} onChange={(e) => setIslamicType(e.target.value)} className="w-full px-3 py-2 border border-gray-600 rounded-lg bg-gray-900 text-white text-sm font-bold focus:border-emerald-500 outline-none" />
+                                                            </div>
+                                                            <div>
+                                                                <label className="block text-xs font-bold text-gray-400 mb-1">نص الحديث أو الدعاء</label>
+                                                                <textarea value={islamicText} onChange={(e) => setIslamicText(e.target.value)} className="w-full px-3 py-2 border border-gray-600 rounded-lg bg-gray-900 text-white min-h-[100px] text-sm leading-relaxed focus:border-emerald-500 outline-none" />
+                                                            </div>
+                                                        </>
+                                                    )}
+                                                </div>
+                                            </div>
+
+                                            <div className="bg-gray-800 p-5 rounded-2xl border border-gray-700 shadow-md">
+                                                <h4 className="font-bold text-amber-400 text-sm mb-3">البرومبت البصري لمحرك Nanobanana:</h4>
+                                                <textarea value={islamicGeneratedPrompt} onChange={(e) => setIslamicGeneratedPrompt(e.target.value)} className="w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-900 text-gray-300 min-h-[150px] text-sm leading-relaxed text-left font-mono focus:border-amber-500 outline-none" dir="ltr" />
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        /* PREVIEW TAB */
+                                        <div className="flex flex-col items-center justify-center w-full h-full py-8">
+                                            {isGeneratingMedia ? (
+                                                <div className="text-emerald-400 flex flex-col items-center gap-5">
+                                                    <div className="relative">
+                                                        <div className="absolute inset-0 bg-emerald-500 rounded-full blur-xl opacity-20 animate-pulse"></div>
+                                                        <Icon name="loader-2" className="animate-spin relative z-10" size={64} />
+                                                    </div>
+                                                    <p className="font-bold text-xl tracking-wide">{mediaMode === 'video' ? 'جاري إنتاج وإخراج الفيديو...' : 'جاري توليد الصورة باستخدام Nanobanana...'}</p>
+                                                </div>
+                                            ) : generatedImage ? (
+                                                /* MEDIA RENDERER */
+                                                <div className="relative shadow-2xl shadow-emerald-900/20 rounded-2xl overflow-hidden bg-black flex items-center justify-center border border-gray-800 mx-auto" style={{...getAspectRatioStyle(), width: '100%'}}>
+                                                    {mediaMode === 'image' ? (
+                                                        // STATIC IMAGE PREVIEW
+                                                        <div className="relative w-full h-full">
+                                                            <img src={generatedImage} alt="Islamic Generated Background" className="absolute inset-0 w-full h-full object-cover" />
+                                                            {designTemplate === 'standard' && (
+                                                                <>
+                                                                    <div className="absolute inset-0 bg-black/50"></div>
+                                                                    <div className="relative z-10 w-full h-full flex flex-col items-center justify-center p-8 text-center gap-6">
+                                                                        <h2 className="text-yellow-400 font-bold text-2xl md:text-3xl drop-shadow-2xl opacity-90" style={{fontFamily: 'Amiri, serif'}}>{islamicType}</h2>
+                                                                        <p className="text-white text-xl md:text-2xl leading-loose font-bold drop-shadow-xl" style={{fontFamily: 'Tajawal, sans-serif'}}>{islamicText}</p>
+                                                                    </div>
+                                                                </>
+                                                            )}
+                                                        </div>
+                                                    ) : (
+                                                        // VIDEO PREVIEW (CSS ANIMATION SIMULATING VIDEO)
+                                                        <div key={animationKey} className="relative w-full h-full">
+                                                            <img
+                                                                src={generatedImage}
+                                                                alt="Video Background"
+                                                                className={`absolute inset-0 w-full h-full object-cover ${isPlaying ? 'animate-slow-zoom' : ''}`}
+                                                                style={{ animationDuration: `${videoDuration + 1}s` }}
+                                                            />
+                                                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/80"></div>
+
+                                                            {isPlaying ? (
+                                                                <div className="relative z-10 w-full h-full flex flex-col items-center justify-center p-8 text-center gap-6 animate-fade-in-up">
+                                                                    <h2 className="text-yellow-400 font-bold text-2xl md:text-3xl drop-shadow-2xl opacity-90" style={{fontFamily: 'Amiri, serif'}}>{islamicType}</h2>
+                                                                    <p className="text-white text-xl md:text-2xl leading-loose font-bold drop-shadow-xl" style={{fontFamily: 'Tajawal, sans-serif'}}>{islamicText}</p>
+                                                                </div>
+                                                            ) : (
+                                                                <div className="relative z-10 w-full h-full flex items-center justify-center bg-black/50 backdrop-blur-sm">
+                                                                    <button onClick={handlePlayVideo} className="bg-amber-500/90 hover:bg-amber-400 text-gray-900 p-6 rounded-full shadow-2xl transition-transform hover:scale-110">
+                                                                        <Icon name="play" size={40} className="fill-current" />
+                                                                    </button>
+                                                                </div>
+                                                            )}
+
+                                                            {/* Video Progress Bar */}
+                                                            {isPlaying && (
+                                                                <div className="absolute bottom-0 left-0 h-1.5 bg-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.8)] animate-progress" style={{ animationDuration: `${videoDuration}s` }}></div>
+                                                            )}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            ) : (
+                                                <div className="text-gray-500 flex flex-col items-center gap-5 text-center">
+                                                    <div className="p-5 bg-gray-800 rounded-full">
+                                                        {mediaMode === 'video' ? <Icon name="video" size={48} className="opacity-50 text-amber-500" /> : <Icon name="image" size={48} className="opacity-50 text-emerald-500" />}
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-lg font-bold text-gray-300">منطقة عرض الإنتاج الفني</p>
+                                                        <p className="text-sm mt-2 max-w-sm mx-auto">قم باستخراج النص أولاً، ثم اضغط على زر توليد المخرج النهائي لرؤية النتيجة هنا.</p>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </section>
+                    </main>
                 </div>
-              )}
-            </div>
-          </div>
-        </section>
+            );
+        }
 
-      </main>
-    </div>
-  );
-}
+        // Render the App
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
